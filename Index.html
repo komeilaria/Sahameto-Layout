@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Responsive Lab — iPad Orientation Stress Test</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b1220;
+    --panel: #121d2e;
+    --panel2: #17243a;
+    --line: #2b3a51;
+    --text: #edf3fb;
+    --muted: #9aabc1;
+    --blue: #66a8ff;
+    --green: #39d6a0;
+    --amber: #ffc66d;
+    --red: #ff7777;
+    --sidebar: 230px;
+    --gap: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { min-width: 0; width: 100%; background: var(--bg); }
+  body {
+    margin: 0; min-width: 0; width: 100%;
+    min-height: 100vh; min-height: 100dvh;
+    background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  button { font: inherit; }
+  .app { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    min-height: 62px; display: flex; align-items: center;
+    justify-content: space-between; gap: 12px; padding: 10px 18px;
+    background: #101a2a; border-bottom: 1px solid var(--line);
+  }
+  .brand { display:flex; align-items:center; gap:10px; min-width:0; }
+  .logo { width:34px; height:34px; display:grid; place-items:center; border-radius:10px; background:#24466e; color:white; font-weight:800; }
+  .brand strong { font-size:15px; white-space:nowrap; }
+  .brand small { display:block; color:var(--muted); font-size:11px; }
+  .top-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .pill { border:1px solid var(--line); background:var(--panel2); border-radius:999px; padding:6px 10px; color:var(--muted); font-size:12px; white-space:nowrap; }
+  .pill b { color:var(--green); }
+  .btn { border:1px solid var(--line); background:#20314a; color:var(--text); border-radius:9px; padding:8px 11px; cursor:pointer; }
+  .btn:active { transform:scale(.98); }
+  .shell { display:grid; grid-template-columns:var(--sidebar) minmax(0,1fr); gap:var(--gap); padding:var(--gap); flex:1; min-width:0; }
+  aside, main, section, article { min-width:0; }
+  .sidebar { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px; }
+  .side-title { color:var(--muted); font-size:11px; margin:4px 8px 12px; }
+  .nav { display:grid; gap:6px; }
+  .nav div { padding:10px; border-radius:9px; color:#b9c8da; font-size:13px; }
+  .nav .active { background:#213b5d; color:#fff; }
+  .content { display:grid; gap:var(--gap); align-content:start; }
+  .page-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  h1 { margin:0; font-size:clamp(20px,2.4vw,28px); }
+  .sub { margin:5px 0 0; color:var(--muted); font-size:12px; }
+  .grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--gap); }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px; overflow:hidden; }
+  .metric-label { color:var(--muted); font-size:12px; }
+  .metric-value { font-size:clamp(19px,2.2vw,27px); font-weight:750; margin-top:9px; white-space:nowrap; }
+  .positive { color:var(--green); }
+  .negative { color:var(--red); }
+  .middle { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(230px,1fr); gap:var(--gap); }
+  .card-title { font-size:14px; font-weight:700; margin:0 0 12px; }
+  .chart-wrap { width:100%; height:220px; position:relative; }
+  canvas { display:block; width:100%; height:100%; }
+  .watch-table { width:100%; border-collapse:collapse; font-size:12px; }
+  .watch-table th,.watch-table td { padding:11px 8px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap; }
+  .watch-table th { color:var(--muted); font-weight:500; }
+  .table-scroll { width:100%; overflow-x:auto; }
+  .mini-list { display:grid; gap:10px; }
+  .mini-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px; border-radius:10px; background:var(--panel2); font-size:12px; }
+  .mini-row span:last-child { direction:ltr; font-variant-numeric:tabular-nums; }
+  .stress-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--gap); }
+  .stress-box { border:1px dashed #405570; background:#101a29; border-radius:12px; padding:12px; min-height:100px; }
+  .stress-box strong { display:block; font-size:13px; margin-bottom:8px; }
+  .stress-box p { color:var(--muted); font-size:11px; line-height:1.6; margin:0; }
+  .square-row { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+  .square { width:min(24vw,150px); aspect-ratio:1; border-radius:12px; border:2px solid var(--blue); background:linear-gradient(135deg,#203b5c,#14243a); display:grid; place-items:center; text-align:center; padding:10px; font-size:12px; }
+  .diagnostics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+  .diag { background:#0d1726; border:1px solid var(--line); border-radius:9px; padding:9px; min-width:0; }
+  .diag small { display:block; color:var(--muted); font-size:10px; }
+  .diag b { display:block; margin-top:5px; font-size:13px; direction:ltr; text-align:right; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+  .status { display:inline-flex; align-items:center; gap:6px; font-size:11px; color:var(--green); }
+  .dot { width:7px; height:7px; border-radius:50%; background:currentColor; }
+  .log { max-height:190px; overflow:auto; direction:ltr; text-align:left; font:11px/1.7 ui-monospace,monospace; color:#b8c9dd; background:#0a111d; border:1px solid var(--line); border-radius:10px; padding:10px; }
+  .footer { color:var(--muted); font-size:10px; text-align:center; padding:10px; }
+  .portrait-flag { color:var(--blue); }
+  .landscape-flag { color:var(--green); }
+
+  @media (max-width: 900px) {
+    :root { --sidebar:190px; --gap:11px; }
+    .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .middle { grid-template-columns:minmax(0,1.2fr) minmax(210px,1fr); }
+    .diagnostics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
+  @media (max-width: 650px) {
+    .shell { grid-template-columns:minmax(0,1fr); }
+    .sidebar { display:none; }
+    .middle { grid-template-columns:minmax(0,1fr); }
+    .stress-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .topbar { padding:9px 12px; }
+    .brand small { display:none; }
+  }
+  @media (orientation: portrait) {
+    .orientation-accent { border-inline-start:4px solid var(--blue); }
+  }
+  @media (orientation: landscape) {
+    .orientation-accent { border-inline-start:4px solid var(--green); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">RL</div>
+      <div><strong>RESPONSIVE LAB</strong><small>iPad Orientation & Layout Stress Test</small></div>
+    </div>
+    <div class="top-actions">
+      <span class="pill" id="orientationBadge">تشخیص جهت…</span>
+      <span class="pill">Live <b>●</b></span>
+      <button class="btn" id="clearLog">پاک‌کردن لاگ</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="side-title">پنل آزمایش</div>
+      <div class="nav">
+        <div class="active">▦ داشبورد</div>
+        <div>◫ دیده‌بان</div>
+        <div>◈ تحلیل بنیادی</div>
+        <div>⌁ نمودارها</div>
+        <div>▤ گزارش‌ها</div>
+        <div>⚙ تنظیمات</div>
+      </div>
+      <div class="side-title" style="margin-top:24px">وضعیت آزمون</div>
+      <div class="mini-list">
+        <div class="mini-row"><span>CSS Media Query</span><span id="mqStatus">—</span></div>
+        <div class="mini-row"><span>Resize Event</span><span id="resizeCount">0</span></div>
+        <div class="mini-row"><span>Orientation Event</span><span id="orientationCount">0</span></div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <section class="page-head orientation-accent card">
+        <div>
+          <h1 id="orientationTitle">در حال تشخیص جهت صفحه…</h1>
+          <p class="sub">صفحه را بچرخانید؛ هیچ نیازی به بارگذاری مجدد نیست.</p>
+        </div>
+        <div class="pill" id="lastUpdate">آخرین بروزرسانی: —</div>
+      </section>
+
+      <section class="diagnostics">
+        <div class="diag"><small>Layout viewport width</small><b id="layoutW">—</b></div>
+        <div class="diag"><small>Layout viewport height</small><b id="layoutH">—</b></div>
+        <div class="diag"><small>Visual viewport</small><b id="visualSize">—</b></div>
+        <div class="diag"><small>Device pixel ratio</small><b id="dpr">—</b></div>
+        <div class="diag"><small>Screen orientation</small><b id="screenType">—</b></div>
+        <div class="diag"><small>Screen angle</small><b id="screenAngle">—</b></div>
+        <div class="diag"><small>Document scroll size</small><b id="docSize">—</b></div>
+        <div class="diag"><small>Inner window size</small><b id="innerSize">—</b></div>
+      </section>
+
+      <section class="grid">
+        <article class="card"><div class="metric-label">ارزش پرتفوی</div><div class="metric-value">۲۴۸.۶ <small style="font-size:12px;color:var(--muted)">میلیارد</small></div><div class="sub positive">▲ ۴.۸٪ امروز</div></article>
+        <article class="card"><div class="metric-label">بازدهی کل</div><div class="metric-value positive">+۱۸.۴٪</div><div class="sub">در ۳۰ روز اخیر</div></article>
+        <article class="card"><div class="metric-label">نمادهای دیده‌بان</div><div class="metric-value">۲۴</div><div class="sub">۶ صنعت مختلف</div></article>
+        <article class="card"><div class="metric-label">قدرت نقدشوندگی</div><div class="metric-value">۸۶.۲</div><div class="sub positive">وضعیت مطلوب</div></article>
+      </section>
+
+      <section class="middle">
+        <article class="card">
+          <h2 class="card-title">نمودار عملکرد — Canvas Responsive</h2>
+          <div class="chart-wrap" id="chartWrap"><canvas id="chart"></canvas></div>
+          <p class="sub">اندازه Canvas باید با اندازه والد هماهنگ شود.</p>
+        </article>
+        <article class="card">
+          <h2 class="card-title">وضعیت اجزای صفحه</h2>
+          <div class="mini-list">
+            <div class="mini-row"><span>گرید کارت‌ها</span><span id="gridCols">—</span></div>
+            <div class="mini-row"><span>عرض سایدبار</span><span id="sidebarW">—</span></div>
+            <div class="mini-row"><span>عرض نمودار</span><span id="chartW">—</span></div>
+            <div class="mini-row"><span>عرض جدول</span><span id="tableW">—</span></div>
+            <div class="mini-row"><span>جهت CSS</span><span id="cssOrientation">—</span></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">جدول دیده‌بان — تست اسکرول افقی</h2>
+        <div class="table-scroll" id="tableScroll">
+          <table class="watch-table">
+            <thead><tr><th>نماد</th><th>قیمت</th><th>بازدهی</th><th>P/E</th><th>ROE</th><th>ارزش بازار</th><th>صنعت</th></tr></thead>
+            <tbody>
+              <tr><td>فملی</td><td>۸,۴۲۰</td><td class="positive">+۲.۴٪</td><td>۶.۲</td><td>۳۴٪</td><td>۸۴۰ همت</td><td>فلزات</td></tr>
+              <tr><td>فولاد</td><td>۵,۱۸۰</td><td class="negative">−۰.۸٪</td><td>۵.۸</td><td>۲۹٪</td><td>۵۹۰ همت</td><td>فلزات</td></tr>
+              <tr><td>شپنا</td><td>۳,۹۶۰</td><td class="positive">+۱.۷٪</td><td>۴.۹</td><td>۴۱٪</td><td>۲۱۰ همت</td><td>پالایشی</td></tr>
+              <tr><td>کچاد</td><td>۲,۷۳۰</td><td class="positive">+۳.۱٪</td><td>۷.۱</td><td>۲۶٪</td><td>۱۸۵ همت</td><td>معدنی</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">تست ابعاد و شکست چیدمان</h2>
+        <div class="stress-grid">
+          <div class="stress-box"><strong>کادر مربعی</strong><div class="square-row"><div class="square">همیشه مربع<br>aspect-ratio: 1</div></div></div>
+          <div class="stress-box"><strong>متن طولانی</strong><p>این متن برای بررسی شکستن خطوط، محدودیت عرض، overflow و جلوگیری از بیرون‌زدگی محتوا در ابعاد مختلف نمایشگر قرار گرفته است.</p></div>
+          <div class="stress-box"><strong>Flex shrink</strong><p>یک محفظه انعطاف‌پذیر با min-width: 0 برای بررسی رفتار فرزندان در عرض‌های محدود.</p></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+          <h2 class="card-title" style="margin:0">تاریخچه رویدادها</h2>
+          <span class="status"><i class="dot"></i> ثبت زنده</span>
+        </div>
+        <div class="log" id="log" aria-live="polite">Waiting for viewport events…</div>
+      </section>
+      <div class="footer">Responsive Lab • تست محلی مرورگر • بدون کتابخانه خارجی</div>
+    </main>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const media = window.matchMedia("(orientation: portrait)");
+  let resizeEvents = 0, orientationEvents = 0, raf = 0, lastSignature = "";
+  const logEl = $("log");
+
+  function log(message) {
+    const time = new Date().toLocaleTimeString();
+    logEl.textContent = `[${time}] ${message}\n` + logEl.textContent;
+    logEl.textContent = logEl.textContent.split("\n").slice(0, 35).join("\n");
+  }
+
+  function drawChart() {
+    const canvas = $("chart");
+    const parent = $("chartWrap");
+    if (!canvas || !parent) return;
+    const rect = parent.getBoundingClientRect();
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    const w = Math.max(1, Math.round(rect.width));
+    const h = Math.max(1, Math.round(rect.height));
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = "#30445f"; ctx.lineWidth = 1;
+    for (let i = 1; i < 5; i++) {
+      const y = h * i / 5;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+    const vals = [0.72,0.68,0.75,0.59,0.64,0.48,0.55,0.39,0.44,0.28,0.34,0.19,0.25];
+    ctx.beginPath();
+    vals.forEach((v,i) => {
+      const x = i * (w / (vals.length - 1));
+      const y = v * h;
+      if (i === 0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    ctx.strokeStyle = "#66a8ff"; ctx.lineWidth = 3; ctx.stroke();
+  }
+
+  function update() {
+    const root = document.documentElement;
+    const w = root.clientWidth;
+    const h = root.clientHeight;
+    const portrait = media.matches;
+    const vv = window.visualViewport;
+    const screen = window.screen.orientation;
+    const orientation = portrait ? "عمودی (Portrait)" : "افقی (Landscape)";
+    const signature = `${w}x${h}|${portrait}|${vv?.width ?? "?"}x${vv?.height ?? "?"}`;
+
+    $("orientationTitle").textContent = `حالت تبلت: ${orientation}`;
+    $("orientationBadge").textContent = portrait ? "PORTRAIT" : "LANDSCAPE";
+    $("orientationBadge").className = "pill " + (portrait ? "portrait-flag" : "landscape-flag");
+    $("lastUpdate").textContent = "آخرین بروزرسانی: " + new Date().toLocaleTimeString();
+    $("layoutW").textContent = w + " px";
+    $("layoutH").textContent = h + " px";
+    $("visualSize").textContent = vv ? `${Math.round(vv.width)} × ${Math.round(vv.height)}` : "N/A";
+    $("dpr").textContent = window.devicePixelRatio || "—";
+    $("screenType").textContent = screen?.type || "unavailable";
+    $("screenAngle").textContent = screen ? screen.angle + "°" : "unavailable";
+    $("docSize").textContent = `${root.scrollWidth} × ${root.scrollHeight}`;
+    $("innerSize").textContent = `${window.innerWidth} × ${window.innerHeight}`;
+    $("mqStatus").textContent = portrait ? "portrait" : "landscape";
+    $("resizeCount").textContent = resizeEvents;
+    $("orientationCount").textContent = orientationEvents;
+    $("gridCols").textContent = getComputedStyle(document.querySelector(".grid")).gridTemplateColumns.split(" ").length;
+    $("sidebarW").textContent = Math.round($(".sidebar").getBoundingClientRect().width) + " px";
+    $("chartW").textContent = Math.round($("chartWrap").getBoundingClientRect().width) + " px";
+    $("tableW").textContent = Math.round($("tableScroll").getBoundingClientRect().width) + " px";
+    $("cssOrientation").textContent = getComputedStyle(root).getPropertyValue("--unused") || (portrait ? "portrait" : "landscape");
+
+    drawChart();
+    if (signature !== lastSignature) {
+      log(`LAYOUT UPDATE | ${signature} | inner=${window.innerWidth}x${window.innerHeight}`);
+      lastSignature = signature;
+    }
+  }
+
+  function schedule(reason) {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      update();
+      if (reason) log(`EVENT: ${reason}`);
+    });
+  }
+
+  window.addEventListener("resize", () => { resizeEvents++; schedule("window.resize"); }, {passive:true});
+  window.addEventListener("pageshow", e => schedule("pageshow persisted=" + e.persisted));
+  window.addEventListener("pagehide", () => log("EVENT: pagehide"));
+  window.addEventListener("orientationchange", () => {
+    orientationEvents++;
+    schedule("window.orientationchange");
+  });
+  document.addEventListener("visibilitychange", () => {
+    log("EVENT: visibilitychange hidden=" + document.hidden);
+    if (!document.hidden) schedule("visibilitychange");
+  });
+  media.addEventListener?.("change", () => schedule("matchMedia orientation change"));
+  if (media.addListener && !media.addEventListener) media.addListener(() => schedule("matchMedia change"));
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", () => schedule("visualViewport.resize"), {passive:true});
+    window.visualViewport.addEventListener("scroll", () => schedule("visualViewport.scroll"), {passive:true});
+  }
+  if ("ResizeObserver" in window) {
+    const ro = new ResizeObserver(() => schedule("ResizeObserver"));
+    ro.observe(document.querySelector(".content"));
+    ro.observe($("chartWrap"));
+  }
+  $("clearLog").addEventListener("click", () => { logEl.textContent = ""; log("LOG CLEARED"); });
+
+  update();
+  log("TEST STARTED");
+})();
+</script>
+</body>
+</html>
